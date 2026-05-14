@@ -1,0 +1,13 @@
+services:
+  cherry-copy:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - DATA_DIR=/app/data
+    volumes:
+      - cherry-copy-data:/app/data
+
+volumes:
+  cherry-copy-data:

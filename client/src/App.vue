@@ -90,6 +90,13 @@ function normalizeFontSize(value) {
   return Math.min(22, Math.max(12, size));
 }
 
+function normalizeMaxTokens(value) {
+  if (value === '' || value === null || value === undefined) return null;
+  const tokens = Number(value);
+  if (!Number.isFinite(tokens) || tokens <= 0) return null;
+  return Math.floor(tokens);
+}
+
 function formatTime(value) {
   if (!value) return '';
   return new Intl.DateTimeFormat('zh-CN', {
@@ -824,7 +831,7 @@ watch(appFontSize, resizeMessageInput, { flush: 'post' });
                     v-if="messageParts(message).thinking"
                     class="thinking-box"
                     :class="{ active: !messageParts(message).thinkingDone }"
-                    open
+                    :open="!messageParts(message).thinkingDone"
                   >
                     <summary>
                       <span>{{ messageParts(message).thinkingDone ? '思考结束' : '思考中' }}</span>
@@ -1026,10 +1033,10 @@ watch(appFontSize, resizeMessageInput, { flush: 'post' });
               <label>Max Tokens</label>
               <input
                 type="number"
-                min="128"
-                max="8000"
-                :value="state.settings.maxTokens"
-                @change="updateSettings({ maxTokens: Number($event.target.value) })"
+                min="1"
+                placeholder="不限制"
+                :value="state.settings.maxTokens ?? ''"
+                @input="updateSettings({ maxTokens: normalizeMaxTokens($event.target.value) })"
               />
             </div>
           </div>

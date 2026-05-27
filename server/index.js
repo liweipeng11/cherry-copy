@@ -44,7 +44,7 @@ const defaultStore = {
     providerId: 'local',
     model: 'cherry-local',
     temperature: 0.7,
-    maxTokens: 8192,
+    maxTokens: null,
     fontSize: 16
   },
   assistants: [
@@ -186,6 +186,14 @@ function buildModelMessages({ store, conversation, userMessage }) {
   ];
 }
 
+function applyMaxTokens(body, maxTokens) {
+  const value = Number(maxTokens);
+  if (Number.isFinite(value) && value > 0) {
+    body.max_tokens = Math.floor(value);
+  }
+  return body;
+}
+
 async function callModel({ store, conversation, userMessage }) {
   const provider = getActiveProvider(store);
   const model = store.settings.model || provider.models[0];
@@ -199,16 +207,20 @@ async function callModel({ store, conversation, userMessage }) {
     ].join('\n');
   }
 
+  const body = applyMaxTokens(
+    {
+      model,
+      messages,
+      temperature: store.settings.temperature
+    },
+    store.settings.maxTokens
+  );
+
   const response = await fetch(endpoint(provider.baseUrl, '/chat/completions'), {
     method: 'POST',
     headers: requestHeaders(provider, { 'Content-Type': 'application/json' }),
     signal,
-    body: JSON.stringify({
-      model,
-      messages,
-      temperature: store.settings.temperature,
-      max_tokens: store.settings.maxTokens
-    })
+    body: JSON.stringify(body)
   });
 
   if (!response.ok) {
@@ -239,16 +251,20 @@ async function streamModel({ store, conversation, userMessage, onDelta, signal }
     return signal?.aborted ? '' : text;
   }
 
-  const fetchOptions = {
-    method: 'POST',
-    headers: requestHeaders(provider, { 'Content-Type': 'application/json' }),
-    body: JSON.stringify({
+  const body = applyMaxTokens(
+    {
       model,
       messages,
       temperature: store.settings.temperature,
-      max_tokens: store.settings.maxTokens,
       stream: true
-    })
+    },
+    store.settings.maxTokens
+  );
+
+  const fetchOptions = {
+    method: 'POST',
+    headers: requestHeaders(provider, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify(body)
   };
   if (signal?.addEventListener) fetchOptions.signal = signal;
 

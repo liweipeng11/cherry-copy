@@ -452,6 +452,11 @@ pre {
   color: #555b6c;
 }
 
+.thinking-box[open] {
+  max-height: 500px;
+  overflow: hidden;
+}
+
 .thinking-box.active {
   border-color: #ffd0d8;
   background: #fff8fa;
@@ -492,6 +497,8 @@ pre {
 }
 
 .thinking-content {
+  max-height: 452px;
+  overflow-y: auto;
   border-top: 1px solid #e6eaf2;
   padding: 12px;
   font-size: calc(var(--app-font-size, 16px) * 0.8125);
